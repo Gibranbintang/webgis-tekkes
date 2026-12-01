@@ -4,7 +4,14 @@ export type IncidenceBand = "low" | "watch" | "high" | "priority";
 
 export function incidencePer100k(cases: number, population: number): number {
   if (population <= 0) return 0;
-  return Math.round((cases / population) * 100_000 * 10) / 10;
+  return Math.round((cases / population) * 100_000 * 100) / 100;
+}
+
+export function formatIndicator(value: number): string {
+  return value.toLocaleString("id-ID", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 export function incidenceBand(rate: number): IncidenceBand {

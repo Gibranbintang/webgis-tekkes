@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { HEALTH_OBSERVATIONS, HEALTH_YEARS } from "@/data/health-observations";
-import { incidenceBand, incidencePer100k, summarizeYear } from "@/lib/health-metrics";
+import {
+  formatIndicator,
+  incidenceBand,
+  incidencePer100k,
+  summarizeYear,
+} from "@/lib/health-metrics";
 
 describe("health map metrics", () => {
   it("uses the selected 2024–2026 period across all 11 areas", () => {
@@ -11,7 +16,12 @@ describe("health map metrics", () => {
   });
 
   it("calculates incidence per 100,000 residents", () => {
-    expect(incidencePer100k(28, 31_000)).toBe(90.3);
+    expect(incidencePer100k(28, 31_000)).toBe(90.32);
+  });
+
+  it("formats every displayed indicator with two decimal places", () => {
+    expect(formatIndicator(166.091)).toBe("166,09");
+    expect(formatIndicator(200)).toBe("200,00");
   });
 
   it("uses visible class cutoffs for the legend", () => {
@@ -25,7 +35,7 @@ describe("health map metrics", () => {
     expect(summarizeYear(HEALTH_OBSERVATIONS, 2024)).toEqual({
       cases: 202,
       population: 121_620,
-      incidence: 166.1,
+      incidence: 166.09,
       priorityAreas: 1,
     });
   });
