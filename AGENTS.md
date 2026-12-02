@@ -30,4 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Architecture
-- Keep editable aggregate demonstration observations and geographic boundaries in local `src/data` files; isolate Leaflet in a dynamically loaded client-only map so SSR never evaluates browser-only code.
+- Keep year-by-area health values in a JSON-compatible local data file, preserve geographic boundaries separately, and isolate Leaflet in a dynamically loaded client-only map so data can be replaced without changing map code or evaluating Leaflet during SSR.

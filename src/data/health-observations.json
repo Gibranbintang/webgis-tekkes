@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "years": [2024, 2025, 2026],
+  "areas": [
+    { "area": "Pudakpayung", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Gedawang", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Jabungan", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Padangsari", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Banyumanik", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Srondol Wetan", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Pedalangan", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Sumurboto", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Srondol Kulon", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Tinjomoyo", "population": null, "cases": { "2024": null, "2025": null, "2026": null } },
+    { "area": "Ngesrep", "population": null, "cases": { "2024": null, "2025": null, "2026": null } }
+  ]
+}

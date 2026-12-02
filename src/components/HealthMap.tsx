@@ -1,24 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import L, { type LatLngExpression } from "leaflet";
+import { useEffect, useState } from "react";
+import L from "leaflet";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
-import {
-  CircleMarker,
-  GeoJSON,
-  LayerGroup,
-  LayersControl,
-  MapContainer,
-  Popup,
-  TileLayer,
-  useMap,
-} from "react-leaflet";
+import { GeoJSON, LayerGroup, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
 
 import boundariesUrl from "@/data/banyumanik-boundaries.geojson?url";
-import {
-  HEALTH_OBSERVATIONS,
-  SIMULATED_MONITORING_SITES,
-  type HealthYear,
-} from "@/data/health-observations";
-import { incidenceBand, incidencePer100k } from "@/lib/health-metrics";
+import { HEALTH_OBSERVATIONS, type HealthYear } from "@/data/health-observations";
+import { formatIndicator, incidenceBand, incidencePer100k } from "@/lib/health-metrics";
 
 type BoundaryProperties = {
   TITLE: string;
@@ -32,10 +19,9 @@ type BoundaryCollection = FeatureCollection<Geometry, BoundaryProperties>;
 type HealthMapProps = {
   year: HealthYear;
   selectedArea: string | null;
+  showBoundaries: boolean;
   onAreaSelect: (area: string) => void;
 };
-
-const initialCenter: LatLngExpression = [-7.067, 110.424];
 
 function displayName(feature: BoundaryFeature) {
   return feature.properties.TITLE.replace(/^Kelurahan\s+/i, "");
@@ -57,8 +43,7 @@ function AreaViewport({
     const bounds = L.geoJSON(activeFeature ?? boundaries).getBounds();
     if (bounds.isValid()) {
       map.fitBounds(bounds, {
-        paddingTopLeft: [30, 30],
-        paddingBottomRight: [30, 30],
+        padding: [22, 22],
         maxZoom: selectedArea ? 14 : 13,
       });
     }
@@ -78,11 +63,11 @@ function AreaPopup({
 }) {
   const area = displayName(feature);
   const observation = HEALTH_OBSERVATIONS.find((row) => row.area === area);
+  const cases = observation?.cases[year] ?? null;
+  const population = observation?.population ?? null;
+  const rate = incidencePer100k(cases, population);
   const bounds = L.geoJSON(feature).getBounds();
-  if (!observation || !bounds.isValid()) return null;
-
-  const cases = observation.cases[year];
-  const rate = incidencePer100k(cases, observation.population);
+  if (!bounds.isValid()) return null;
 
   return (
     <Popup position={bounds.getCenter()} eventHandlers={{ remove: onClose }}>
@@ -91,27 +76,26 @@ function AreaPopup({
         <strong>{area}</strong>
         <div className="map-popup-stats">
           <span>Kasus DBD</span>
-          <b>{cases.toLocaleString("id-ID")}</b>
+          <b>{cases === null ? "Belum tersedia" : cases.toLocaleString("id-ID")}</b>
           <span>Penduduk</span>
-          <b>{observation.population.toLocaleString("id-ID")}</b>
+          <b>{population === null ? "Belum tersedia" : population.toLocaleString("id-ID")}</b>
           <span>Insidens / 100.000</span>
-          <b>{rate.toLocaleString("id-ID", { maximumFractionDigits: 1 })}</b>
+          <b>{formatIndicator(rate)}</b>
         </div>
-        <span className={`risk-pill risk-${incidenceBand(rate)}`}>
-          {incidenceBand(rate) === "priority"
-            ? "Prioritas"
-            : incidenceBand(rate) === "high"
-              ? "Tinggi"
-              : incidenceBand(rate) === "watch"
-                ? "Waspada"
-                : "Rendah"}
+        <span className="map-popup-status">
+          {incidenceBand(rate) === null ? "Data indikator belum tersedia" : "Indikator tersedia"}
         </span>
       </div>
     </Popup>
   );
 }
 
-export default function HealthMap({ year, selectedArea, onAreaSelect }: HealthMapProps) {
+export default function HealthMap({
+  year,
+  selectedArea,
+  showBoundaries,
+  onAreaSelect,
+}: HealthMapProps) {
   const [boundaries, setBoundaries] = useState<BoundaryCollection | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [popupArea, setPopupArea] = useState<string | null>(null);
@@ -138,102 +122,64 @@ export default function HealthMap({ year, selectedArea, onAreaSelect }: HealthMa
     setPopupArea(selectedArea);
   }, [selectedArea]);
 
+  const districtBounds = boundaries ? L.geoJSON(boundaries).getBounds() : null;
   const areaFeatures = boundaries?.features ?? [];
   const popupFeature = areaFeatures.find((feature) => displayName(feature) === popupArea);
-  const monitoringMarkers = useMemo(() => {
-    if (!boundaries) return [];
-    return SIMULATED_MONITORING_SITES.flatMap((site) => {
-      const feature = boundaries.features.find((item) => displayName(item) === site.area);
-      if (!feature) return [];
-      const bounds = L.geoJSON(feature).getBounds();
-      return bounds.isValid() ? [{ ...site, position: bounds.getCenter() }] : [];
-    });
-  }, [boundaries]);
 
   return (
-    <div className="health-map-canvas" aria-label={`Peta kasus DBD Banyumanik tahun ${year}`}>
-      <MapContainer
-        center={initialCenter}
-        zoom={13}
-        minZoom={11}
-        maxZoom={17}
-        scrollWheelZoom
-        className="health-map"
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        {boundaries && (
-          <>
-            <AreaViewport boundaries={boundaries} selectedArea={selectedArea} />
-            <LayersControl position="topright">
-              <LayersControl.Overlay checked name="Insidens DBD per kelurahan">
-                <LayerGroup>
-                  {areaFeatures.map((feature) => {
-                    const name = displayName(feature);
-                    const observation = HEALTH_OBSERVATIONS.find((row) => row.area === name);
-                    const rate = observation
-                      ? incidencePer100k(observation.cases[year], observation.population)
-                      : 0;
-                    const band = incidenceBand(rate);
-                    const active = selectedArea === name;
-                    return (
-                      <GeoJSON
-                        key={`${year}-${name}-${active ? "active" : "idle"}`}
-                        data={feature}
-                        style={() => ({
-                          color: active ? "var(--map-focus)" : "var(--map-outline)",
-                          weight: active ? 2.5 : 1.1,
-                          fillColor: `var(--map-${band})`,
-                          fillOpacity: active ? 0.88 : 0.72,
-                        })}
-                        eventHandlers={{
-                          click: () => {
-                            setPopupArea(name);
-                            onAreaSelect(name);
-                          },
-                        }}
-                      />
-                    );
-                  })}
-                </LayerGroup>
-              </LayersControl.Overlay>
-              <LayersControl.Overlay checked name="Titik pantau (simulasi)">
-                <LayerGroup>
-                  {monitoringMarkers.map((site, index) => (
-                    <CircleMarker
-                      key={site.id}
-                      center={site.position}
-                      radius={7}
-                      pathOptions={{
-                        color: "var(--map-point-outline)",
-                        weight: 2,
-                        fillColor: "var(--map-point)",
-                        fillOpacity: 0.95,
-                      }}
-                    >
-                      <Popup>
-                        <div className="map-popup">
-                          <span className="map-popup-kicker">Lokasi ilustratif</span>
-                          <strong>{site.label}</strong>
-                          <span>Kelurahan {site.area}</span>
-                          <span className="map-popup-footnote">
-                            Titik simulasi, bukan lokasi fasilitas nyata.
-                          </span>
-                        </div>
-                      </Popup>
-                    </CircleMarker>
-                  ))}
-                </LayerGroup>
-              </LayersControl.Overlay>
-            </LayersControl>
-            {popupFeature && (
-              <AreaPopup feature={popupFeature} year={year} onClose={() => setPopupArea(null)} />
-            )}
-          </>
-        )}
-      </MapContainer>
+    <div className="health-map-canvas" aria-label={`Peta wilayah DBD Banyumanik tahun ${year}`}>
+      {boundaries && districtBounds?.isValid() && (
+        <MapContainer
+          center={districtBounds.getCenter()}
+          zoom={13}
+          minZoom={11}
+          maxZoom={16}
+          maxBounds={districtBounds.pad(0.16)}
+          maxBoundsViscosity={0.9}
+          scrollWheelZoom
+          className="health-map"
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+          <AreaViewport boundaries={boundaries} selectedArea={selectedArea} />
+          {showBoundaries && (
+            <LayerGroup>
+              {areaFeatures.map((feature) => {
+                const name = displayName(feature);
+                const observation = HEALTH_OBSERVATIONS.find((row) => row.area === name);
+                const cases = observation?.cases[year] ?? null;
+                const rate = incidencePer100k(cases, observation?.population ?? null);
+                const band = incidenceBand(rate);
+                const active = selectedArea === name;
+
+                return (
+                  <GeoJSON
+                    key={`${year}-${name}-${active ? "active" : "idle"}`}
+                    data={feature}
+                    style={() => ({
+                      color: active ? "var(--map-focus)" : "var(--map-outline)",
+                      weight: active ? 2 : 1,
+                      fillColor: band ? `var(--map-${band})` : "var(--map-unavailable)",
+                      fillOpacity: band ? (active ? 0.72 : 0.58) : 0.24,
+                    })}
+                    eventHandlers={{
+                      click: () => {
+                        setPopupArea(name);
+                        onAreaSelect(name);
+                      },
+                    }}
+                  />
+                );
+              })}
+            </LayerGroup>
+          )}
+          {showBoundaries && popupFeature && (
+            <AreaPopup feature={popupFeature} year={year} onClose={() => setPopupArea(null)} />
+          )}
+        </MapContainer>
+      )}
       {loadError && (
         <div className="map-message" role="status">
           Batas wilayah tidak dapat dimuat. Periksa berkas GeoJSON lokal.
@@ -242,6 +188,11 @@ export default function HealthMap({ year, selectedArea, onAreaSelect }: HealthMa
       {!boundaries && !loadError && (
         <div className="map-message" role="status">
           Memuat batas kelurahan…
+        </div>
+      )}
+      {boundaries && !districtBounds?.isValid() && (
+        <div className="map-message" role="status">
+          Bentuk batas kelurahan tidak valid.
         </div>
       )}
     </div>

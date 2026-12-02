@@ -1,11 +1,10 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
-import { Activity, MapPin, ShieldAlert, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { HEALTH_OBSERVATIONS, HEALTH_YEARS, type HealthYear } from "@/data/health-observations";
-import { incidenceBand, incidencePer100k, summarizeYear } from "@/lib/health-metrics";
+import { formatIndicator, incidencePer100k, summarizeYear } from "@/lib/health-metrics";
 
 const HealthMap = lazy(() => import("@/components/HealthMap"));
 
@@ -16,13 +15,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "WebGIS akademik untuk pemantauan simulasi DBD per kelurahan di Kecamatan Banyumanik, Semarang, 2024–2026.",
+          "WebGIS pemantauan DBD per kelurahan di Kecamatan Banyumanik, Semarang, periode 2024–2026.",
       },
       { property: "og:title", content: "WebGIS Kesehatan — Pemantauan DBD Banyumanik" },
       {
         property: "og:description",
         content:
-          "Peta interaktif, ringkasan, dan peringkat insidens DBD per kelurahan untuk 2024–2026.",
+          "Peta batas wilayah dan ringkasan insidens DBD per kelurahan untuk periode 2024–2026.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -31,15 +30,14 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function formatNumber(value: number, maximumFractionDigits = 0) {
-  return value.toLocaleString("id-ID", { maximumFractionDigits });
+function formatCount(value: number | null) {
+  return value === null ? "Belum tersedia" : value.toLocaleString("id-ID");
 }
 
 function MapPlaceholder() {
   return (
     <div className="map-placeholder" role="status">
-      <MapPin aria-hidden="true" />
-      <span>Menyiapkan peta Banyumanik…</span>
+      Memuat peta Banyumanik…
     </div>
   );
 }
@@ -47,14 +45,18 @@ function MapPlaceholder() {
 function Index() {
   const [year, setYear] = useState<HealthYear>(2026);
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
+  const [showBoundaries, setShowBoundaries] = useState(true);
   const summary = useMemo(() => summarizeYear(HEALTH_OBSERVATIONS, year), [year]);
   const rankedAreas = useMemo(
     () =>
-      HEALTH_OBSERVATIONS.map((observation) => {
-        const cases = observation.cases[year];
-        const rate = incidencePer100k(cases, observation.population);
-        return { ...observation, cases, rate, band: incidenceBand(rate) };
-      }).sort((first, second) => second.rate - first.rate),
+      HEALTH_OBSERVATIONS.map((observation) => ({
+        ...observation,
+        rate: incidencePer100k(observation.cases[year], observation.population),
+      })).sort((first, second) => {
+        if (first.rate === null) return second.rate === null ? 0 : 1;
+        if (second.rate === null) return -1;
+        return second.rate - first.rate;
+      }),
     [year],
   );
 
@@ -62,30 +64,18 @@ function Index() {
     <main className="app-shell">
       <header className="site-header">
         <div className="site-header-inner">
-          <div className="brand-lockup" aria-label="WebGIS Kesehatan">
-            <span className="brand-symbol">
-              <Activity aria-hidden="true" />
-            </span>
-            <span className="brand-name">
-              WEBGIS <b>KESEHATAN</b>
-            </span>
-          </div>
-          <span className="demo-tag">
-            <span className="demo-tag-dot" />
-            DATA SIMULASI AKADEMIK
-          </span>
+          <span className="brand-name">WebGIS Kesehatan</span>
+          <span className="header-location">Kota Semarang · Banyumanik</span>
         </div>
       </header>
 
       <div className="dashboard-content">
         <section className="page-intro" aria-labelledby="page-title">
           <div className="page-title-block">
-            <p className="eyebrow">
-              WEBGIS KESEHATAN <span>·</span> KOTA SEMARANG
-            </p>
+            <p className="eyebrow">PEMANTAUAN KESEHATAN WILAYAH</p>
             <h1 id="page-title">Pemantauan DBD</h1>
             <p className="page-subtitle">
-              Kecamatan Banyumanik <span>·</span> Data agregat per kelurahan
+              Kecamatan Banyumanik <span>·</span> 2024–2026
             </p>
           </div>
           <div className="year-filter">
@@ -97,6 +87,7 @@ function Index() {
                   type="button"
                   size="sm"
                   variant={year === option ? "default" : "outline"}
+                  className="year-button"
                   aria-pressed={year === option}
                   onClick={() => {
                     setYear(option);
@@ -111,130 +102,114 @@ function Index() {
         </section>
 
         <section className="metric-grid" aria-label={`Ringkasan data ${year}`}>
-          <Card className="metric-card">
-            <div className="metric-copy">
-              <span className="metric-label">TOTAL KASUS DBD</span>
-              <strong className="metric-value">{formatNumber(summary.cases)}</strong>
-              <span className="metric-detail">kasus simulasi · {year}</span>
-            </div>
-            <span className="metric-icon metric-icon-teal">
-              <Activity aria-hidden="true" />
-            </span>
-          </Card>
-          <Card className="metric-card">
-            <div className="metric-copy">
-              <span className="metric-label">INSIDENS WILAYAH</span>
-              <strong className="metric-value">
-                {formatNumber(summary.incidence, 1)}
-                <small>/100 rb</small>
-              </strong>
-              <span className="metric-detail">kasus per 100.000 penduduk</span>
-            </div>
-            <span className="metric-icon metric-icon-blue">
-              <ShieldAlert aria-hidden="true" />
-            </span>
-          </Card>
-          <Card className="metric-card">
-            <div className="metric-copy">
-              <span className="metric-label">PENDUDUK TERWAKILI</span>
-              <strong className="metric-value">{formatNumber(summary.population)}</strong>
-              <span className="metric-detail">estimasi agregat simulasi</span>
-            </div>
-            <span className="metric-icon metric-icon-yellow">
-              <Users aria-hidden="true" />
-            </span>
-          </Card>
-          <Card className="metric-card">
-            <div className="metric-copy">
-              <span className="metric-label">KELURAHAN PRIORITAS</span>
-              <strong className="metric-value">
-                {formatNumber(summary.priorityAreas)}
-                <small>/11</small>
-              </strong>
-              <span className="metric-detail">insidens ≥ 200 / 100.000</span>
-            </div>
-            <span className="metric-icon metric-icon-coral">
-              <MapPin aria-hidden="true" />
-            </span>
-          </Card>
+          <div className="metric-item">
+            <span className="metric-label">TOTAL KASUS DBD</span>
+            <strong className="metric-value">{formatCount(summary.cases)}</strong>
+            <span className="metric-detail">kasus · {year}</span>
+          </div>
+          <div className="metric-item">
+            <span className="metric-label">PENDUDUK TERWAKILI</span>
+            <strong className="metric-value">{formatCount(summary.population)}</strong>
+            <span className="metric-detail">orang</span>
+          </div>
+          <div className="metric-item">
+            <span className="metric-label">INSIDENS WILAYAH</span>
+            <strong className="metric-value">{formatIndicator(summary.incidence)}</strong>
+            <span className="metric-detail">kasus per 100.000 penduduk</span>
+          </div>
         </section>
 
-        <section className="analysis-layout" aria-label="Peta dan peringkat wilayah">
+        <section className="analysis-layout" aria-label="Peta dan data per kelurahan">
           <div className="map-panel">
             <div className="panel-heading">
               <div>
-                <p className="section-kicker">SEBARAN KASUS</p>
+                <p className="section-kicker">SEBARAN WILAYAH</p>
                 <h2>Insidens DBD per kelurahan</h2>
               </div>
-              <span className="unit-chip">KASUS / 100.000 PENDUDUK</span>
+              <span className="unit-label">KASUS / 100.000 PENDUDUK</span>
             </div>
+
+            <div className="map-controls" aria-label="Kontrol layer peta">
+              <span className="controls-label">LAYER</span>
+              <div className="layer-option">
+                <Switch
+                  checked={showBoundaries}
+                  onCheckedChange={(checked) => {
+                    setShowBoundaries(checked);
+                    if (!checked) setSelectedArea(null);
+                  }}
+                  aria-label="Tampilkan batas kelurahan"
+                />
+                <span>Batas kelurahan</span>
+              </div>
+              <div className="layer-option layer-option-disabled">
+                <Switch checked={false} disabled aria-label="Lokasi fasilitas belum tersedia" />
+                <span>
+                  Lokasi fasilitas <small>Belum tersedia</small>
+                </span>
+              </div>
+            </div>
+
+            <p className="map-data-status" role="status">
+              Data kasus dan penduduk belum tersedia; warna indikator belum dapat ditampilkan.
+            </p>
+
             <div className="map-stage">
               <ClientOnly fallback={<MapPlaceholder />}>
                 <Suspense fallback={<MapPlaceholder />}>
                   <HealthMap
                     year={year}
                     selectedArea={selectedArea}
+                    showBoundaries={showBoundaries}
                     onAreaSelect={setSelectedArea}
                   />
                 </Suspense>
               </ClientOnly>
-              <div className="map-legend" aria-label="Legenda insidens DBD per 100.000 penduduk">
-                <div className="legend-heading">
-                  <span>Insidens / 100.000</span>
-                  <span>{year}</span>
-                </div>
-                <ul>
-                  <li>
-                    <i className="legend-swatch band-low" />
-                    <span>
-                      0–99 <small>Rendah</small>
-                    </span>
-                  </li>
-                  <li>
-                    <i className="legend-swatch band-watch" />
-                    <span>
-                      100–149 <small>Waspada</small>
-                    </span>
-                  </li>
-                  <li>
-                    <i className="legend-swatch band-high" />
-                    <span>
-                      150–199 <small>Tinggi</small>
-                    </span>
-                  </li>
-                  <li>
-                    <i className="legend-swatch band-priority" />
-                    <span>
-                      ≥ 200 <small>Prioritas</small>
-                    </span>
-                  </li>
-                </ul>
-              </div>
             </div>
-            <div className="map-caption">
-              <span>
-                <i className="caption-dot caption-area" /> Batas kelurahan
-              </span>
-              <span>
-                <i className="caption-dot caption-site" /> Titik pantau simulasi
-              </span>
-              <span className="map-year-caption">
-                Tahun terpilih: <b>{year}</b>
-              </span>
+
+            <div className="map-details">
+              <div className="legend-heading">
+                <span>Kelas insidens</span>
+                <span>per 100.000 penduduk</span>
+              </div>
+              <ul className="legend-list" aria-label="Legenda insidens DBD per 100.000 penduduk">
+                <li>
+                  <i className="legend-swatch band-low" />
+                  <span>0–99,99 · Rendah</span>
+                </li>
+                <li>
+                  <i className="legend-swatch band-watch" />
+                  <span>100–149,99 · Waspada</span>
+                </li>
+                <li>
+                  <i className="legend-swatch band-high" />
+                  <span>150–199,99 · Tinggi</span>
+                </li>
+                <li>
+                  <i className="legend-swatch band-priority" />
+                  <span>≥ 200 · Prioritas</span>
+                </li>
+              </ul>
+              <p className="legend-formula">
+                Rumus insidens: (jumlah kasus ÷ jumlah penduduk) × 100.000. Nilai ditampilkan
+                dengan maksimal 2 angka desimal.
+              </p>
             </div>
           </div>
 
           <aside className="ranking-panel" aria-labelledby="ranking-title">
             <div className="ranking-heading">
               <div>
-                <p className="section-kicker">PERBANDINGAN WILAYAH</p>
+                <p className="section-kicker">DATA KELURAHAN</p>
                 <h2 id="ranking-title">Peringkat insidens</h2>
               </div>
-              <span className="ranking-count">
-                11 <small>kelurahan</small>
-              </span>
+              <span className="ranking-count">{rankedAreas.length} kelurahan</span>
             </div>
-            <p className="ranking-description">Urut tertinggi · {year}</p>
+            <p className="ranking-description">
+              {summary.incidence === null
+                ? `Tahun ${year} · belum dapat diurutkan tanpa data lengkap`
+                : `Urut tertinggi · ${year}`}
+            </p>
             <div className="ranking-table-wrap">
               <table className="ranking-table">
                 <thead>
@@ -250,7 +225,7 @@ function Index() {
                       key={area.area}
                       className={selectedArea === area.area ? "is-selected" : undefined}
                     >
-                      <td className="rank-index">{String(index + 1).padStart(2, "0")}</td>
+                      <td className="rank-index">{area.rate === null ? "—" : index + 1}</td>
                       <td>
                         <Button
                           type="button"
@@ -261,32 +236,29 @@ function Index() {
                           aria-pressed={selectedArea === area.area}
                           onClick={() => setSelectedArea(area.area)}
                         >
-                          <span className={`ranking-dot risk-${area.band}`} />
                           <span className="ranking-area-name">{area.area}</span>
                         </Button>
                       </td>
-                      <td className="rate-cell">{formatNumber(area.rate, 1)}</td>
+                      <td className="rate-cell">{formatIndicator(area.rate)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="ranking-footer">
-              <span className="ranking-footer-icon">
-                <MapPin aria-hidden="true" />
-              </span>
-              <p>Tekan nama kelurahan untuk menyorot wilayah dan membuka ringkasannya di peta.</p>
-            </div>
+            <p className="ranking-footer">
+              Pilih nama kelurahan untuk melihat batas wilayah dan ringkasan indikatornya.
+            </p>
           </aside>
         </section>
 
         <footer className="data-note">
-          <span className="note-symbol">
-            <ShieldAlert aria-hidden="true" />
-          </span>
           <p>
-            <b>Catatan akademik.</b> Seluruh angka kasus, penduduk, dan titik pantau adalah data
-            simulasi agregat—bukan data resmi atau individu pasien.
+            <strong>Privasi data.</strong> Informasi kesehatan yang ditampilkan bersifat agregat
+            tingkat wilayah dan tidak memuat identitas individu pasien.
+          </p>
+          <p>
+            Data kasus dan penduduk belum diisi. Lokasi fasilitas kesehatan juga belum tersedia;
+            peta hanya menampilkan batas administrasi.
           </p>
           <a
             href="https://github.com/rahadiana/data-border-indonesia"
