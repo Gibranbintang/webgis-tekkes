@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import L from "leaflet";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
-import { GeoJSON, LayerGroup, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import {
+  GeoJSON,
+  LayerGroup,
+  MapContainer,
+  Popup,
+  TileLayer,
+  ZoomControl,
+  useMap,
+} from "react-leaflet";
 
 import boundariesUrl from "@/data/banyumanik-boundaries.geojson?url";
 import { HEALTH_OBSERVATIONS, type HealthYear } from "@/data/health-observations";
@@ -136,9 +144,11 @@ export default function HealthMap({
           maxZoom={16}
           maxBounds={districtBounds.pad(0.16)}
           maxBoundsViscosity={0.9}
+          zoomControl={false}
           scrollWheelZoom
           className="health-map"
         >
+          <ZoomControl position="topright" />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
