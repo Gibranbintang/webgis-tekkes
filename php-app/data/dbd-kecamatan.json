@@ -1,0 +1,448 @@
+{
+ "penyakit": "DBD",
+ "wilayah": "Kota Semarang",
+ "tahun": [
+  2023,
+  2024,
+  2025
+ ],
+ "satuan_insidens": "per 100.000 penduduk",
+ "kota": {
+  "2023": {
+   "total_kasus": 404,
+   "meninggal": 16,
+   "penduduk_terwakili": 1696366,
+   "insidens": 23.8
+  },
+  "2024": {
+   "total_kasus": 323,
+   "meninggal": 6,
+   "penduduk_terwakili": 1702379,
+   "insidens": 19.0
+  },
+  "2025": {
+   "total_kasus": 132,
+   "meninggal": 5,
+   "penduduk_terwakili": 1702768,
+   "insidens": 7.8
+  }
+ },
+ "kecamatan": [
+  {
+   "nama": "Semarang Tengah",
+   "data": {
+    "2023": {
+     "total_kasus": 5,
+     "meninggal": 0,
+     "penduduk_terwakili": 57590,
+     "insidens": 8.68,
+     "peringkat": 15
+    },
+    "2024": {
+     "total_kasus": 7,
+     "meninggal": 0,
+     "penduduk_terwakili": 57118,
+     "insidens": 12.26,
+     "peringkat": 15
+    },
+    "2025": {
+     "total_kasus": 2,
+     "meninggal": 0,
+     "penduduk_terwakili": 56346,
+     "insidens": 3.47,
+     "peringkat": 13
+    }
+   }
+  },
+  {
+   "nama": "Semarang Utara",
+   "data": {
+    "2023": {
+     "total_kasus": 33,
+     "meninggal": 3,
+     "penduduk_terwakili": 119310,
+     "insidens": 27.66,
+     "peringkat": 5
+    },
+    "2024": {
+     "total_kasus": 17,
+     "meninggal": 0,
+     "penduduk_terwakili": 118300,
+     "insidens": 14.37,
+     "peringkat": 14
+    },
+    "2025": {
+     "total_kasus": 7,
+     "meninggal": 0,
+     "penduduk_terwakili": 117639,
+     "insidens": 5.87,
+     "peringkat": 11
+    }
+   }
+  },
+  {
+   "nama": "Semarang Timur",
+   "data": {
+    "2023": {
+     "total_kasus": 31,
+     "meninggal": 1,
+     "penduduk_terwakili": 69414,
+     "insidens": 44.66,
+     "peringkat": 1
+    },
+    "2024": {
+     "total_kasus": 11,
+     "meninggal": 1,
+     "penduduk_terwakili": 68901,
+     "insidens": 15.96,
+     "peringkat": 11
+    },
+    "2025": {
+     "total_kasus": 10,
+     "meninggal": 0,
+     "penduduk_terwakili": 68038,
+     "insidens": 14.41,
+     "peringkat": 3
+    }
+   }
+  },
+  {
+   "nama": "Semarang Selatan",
+   "data": {
+    "2023": {
+     "total_kasus": 9,
+     "meninggal": 1,
+     "penduduk_terwakili": 66818,
+     "insidens": 13.47,
+     "peringkat": 13
+    },
+    "2024": {
+     "total_kasus": 10,
+     "meninggal": 0,
+     "penduduk_terwakili": 66309,
+     "insidens": 15.08,
+     "peringkat": 12
+    },
+    "2025": {
+     "total_kasus": 11,
+     "meninggal": 1,
+     "penduduk_terwakili": 65344,
+     "insidens": 16.46,
+     "peringkat": 1
+    }
+   }
+  },
+  {
+   "nama": "Semarang Barat",
+   "data": {
+    "2023": {
+     "total_kasus": 27,
+     "meninggal": 2,
+     "penduduk_terwakili": 153154,
+     "insidens": 17.63,
+     "peringkat": 10
+    },
+    "2024": {
+     "total_kasus": 22,
+     "meninggal": 0,
+     "penduduk_terwakili": 152334,
+     "insidens": 14.44,
+     "peringkat": 13
+    },
+    "2025": {
+     "total_kasus": 9,
+     "meninggal": 1,
+     "penduduk_terwakili": 151599,
+     "insidens": 5.88,
+     "peringkat": 10
+    }
+   }
+  },
+  {
+   "nama": "Gayamsari",
+   "data": {
+    "2023": {
+     "total_kasus": 20,
+     "meninggal": 1,
+     "penduduk_terwakili": 71883,
+     "insidens": 27.82,
+     "peringkat": 4
+    },
+    "2024": {
+     "total_kasus": 15,
+     "meninggal": 0,
+     "penduduk_terwakili": 71807,
+     "insidens": 20.89,
+     "peringkat": 6
+    },
+    "2025": {
+     "total_kasus": 6,
+     "meninggal": 1,
+     "penduduk_terwakili": 71402,
+     "insidens": 6.96,
+     "peringkat": 7
+    }
+   }
+  },
+  {
+   "nama": "Candisari",
+   "data": {
+    "2023": {
+     "total_kasus": 13,
+     "meninggal": 1,
+     "penduduk_terwakili": 77559,
+     "insidens": 16.76,
+     "peringkat": 11
+    },
+    "2024": {
+     "total_kasus": 16,
+     "meninggal": 0,
+     "penduduk_terwakili": 76929,
+     "insidens": 20.8,
+     "peringkat": 7
+    },
+    "2025": {
+     "total_kasus": 5,
+     "meninggal": 0,
+     "penduduk_terwakili": 76310,
+     "insidens": 6.45,
+     "peringkat": 8
+    }
+   }
+  },
+  {
+   "nama": "Gajahmungkur",
+   "data": {
+    "2023": {
+     "total_kasus": 4,
+     "meninggal": 0,
+     "penduduk_terwakili": 58330,
+     "insidens": 6.86,
+     "peringkat": 16
+    },
+    "2024": {
+     "total_kasus": 12,
+     "meninggal": 0,
+     "penduduk_terwakili": 58008,
+     "insidens": 20.69,
+     "peringkat": 8
+    },
+    "2025": {
+     "total_kasus": 9,
+     "meninggal": 0,
+     "penduduk_terwakili": 57741,
+     "insidens": 15.43,
+     "peringkat": 2
+    }
+   }
+  },
+  {
+   "nama": "Genuk",
+   "data": {
+    "2023": {
+     "total_kasus": 39,
+     "meninggal": 2,
+     "penduduk_terwakili": 126799,
+     "insidens": 30.76,
+     "peringkat": 2
+    },
+    "2024": {
+     "total_kasus": 27,
+     "meninggal": 0,
+     "penduduk_terwakili": 128919,
+     "insidens": 20.94,
+     "peringkat": 5
+    },
+    "2025": {
+     "total_kasus": 18,
+     "meninggal": 0,
+     "penduduk_terwakili": 130149,
+     "insidens": 14.2,
+     "peringkat": 4
+    }
+   }
+  },
+  {
+   "nama": "Pedurungan",
+   "data": {
+    "2023": {
+     "total_kasus": 60,
+     "meninggal": 2,
+     "penduduk_terwakili": 198658,
+     "insidens": 30.2,
+     "peringkat": 3
+    },
+    "2024": {
+     "total_kasus": 36,
+     "meninggal": 2,
+     "penduduk_terwakili": 199424,
+     "insidens": 18.05,
+     "peringkat": 10
+    },
+    "2025": {
+     "total_kasus": 25,
+     "meninggal": 1,
+     "penduduk_terwakili": 199876,
+     "insidens": 12.58,
+     "peringkat": 5
+    }
+   }
+  },
+  {
+   "nama": "Tembalang",
+   "data": {
+    "2023": {
+     "total_kasus": 53,
+     "meninggal": 2,
+     "penduduk_terwakili": 192028,
+     "insidens": 27.6,
+     "peringkat": 6
+    },
+    "2024": {
+     "total_kasus": 43,
+     "meninggal": 2,
+     "penduduk_terwakili": 194431,
+     "insidens": 22.12,
+     "peringkat": 4
+    },
+    "2025": {
+     "total_kasus": 9,
+     "meninggal": 0,
+     "penduduk_terwakili": 195653,
+     "insidens": 4.69,
+     "peringkat": 12
+    }
+   }
+  },
+  {
+   "nama": "Banyumanik",
+   "data": {
+    "2023": {
+     "total_kasus": 34,
+     "meninggal": 1,
+     "penduduk_terwakili": 144450,
+     "insidens": 23.54,
+     "peringkat": 9
+    },
+    "2024": {
+     "total_kasus": 29,
+     "meninggal": 0,
+     "penduduk_terwakili": 145370,
+     "insidens": 19.95,
+     "peringkat": 9
+    },
+    "2025": {
+     "total_kasus": 2,
+     "meninggal": 0,
+     "penduduk_terwakili": 145708,
+     "insidens": 1.38,
+     "peringkat": 16
+    }
+   }
+  },
+  {
+   "nama": "Gunungpati",
+   "data": {
+    "2023": {
+     "total_kasus": 12,
+     "meninggal": 0,
+     "penduduk_terwakili": 101190,
+     "insidens": 11.86,
+     "peringkat": 14
+    },
+    "2024": {
+     "total_kasus": 10,
+     "meninggal": 0,
+     "penduduk_terwakili": 102883,
+     "insidens": 9.72,
+     "peringkat": 16
+    },
+    "2025": {
+     "total_kasus": 2,
+     "meninggal": 0,
+     "penduduk_terwakili": 104174,
+     "insidens": 1.98,
+     "peringkat": 15
+    }
+   }
+  },
+  {
+   "nama": "Mijen",
+   "data": {
+    "2023": {
+     "total_kasus": 21,
+     "meninggal": 0,
+     "penduduk_terwakili": 81706,
+     "insidens": 25.7,
+     "peringkat": 8
+    },
+    "2024": {
+     "total_kasus": 23,
+     "meninggal": 0,
+     "penduduk_terwakili": 83412,
+     "insidens": 27.57,
+     "peringkat": 1
+    },
+    "2025": {
+     "total_kasus": 2,
+     "meninggal": 0,
+     "penduduk_terwakili": 84486,
+     "insidens": 2.45,
+     "peringkat": 14
+    }
+   }
+  },
+  {
+   "nama": "Ngaliyan",
+   "data": {
+    "2023": {
+     "total_kasus": 38,
+     "meninggal": 0,
+     "penduduk_terwakili": 143602,
+     "insidens": 26.46,
+     "peringkat": 7
+    },
+    "2024": {
+     "total_kasus": 37,
+     "meninggal": 1,
+     "penduduk_terwakili": 144342,
+     "insidens": 25.63,
+     "peringkat": 2
+    },
+    "2025": {
+     "total_kasus": 13,
+     "meninggal": 1,
+     "penduduk_terwakili": 144455,
+     "insidens": 9.05,
+     "peringkat": 6
+    }
+   }
+  },
+  {
+   "nama": "Tugu",
+   "data": {
+    "2023": {
+     "total_kasus": 5,
+     "meninggal": 0,
+     "penduduk_terwakili": 33875,
+     "insidens": 14.76,
+     "peringkat": 12
+    },
+    "2024": {
+     "total_kasus": 8,
+     "meninggal": 0,
+     "penduduk_terwakili": 33892,
+     "insidens": 23.6,
+     "peringkat": 3
+    },
+    "2025": {
+     "total_kasus": 2,
+     "meninggal": 0,
+     "penduduk_terwakili": 33848,
+     "insidens": 5.9,
+     "peringkat": 9
+    }
+   }
+  }
+ ]
+}
